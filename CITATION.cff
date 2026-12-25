@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper and this repository."
+title: "Code for: Threshold-Aware Ordinal Distillation for Domain-Generalizable Diabetic Retinopathy Grading"
+type: software
+authors:
+  - family-names: Ragab
+    given-names: Mostafa M.
+    affiliation: "Computer and Automatic Control Department, Faculty of Engineering, Tanta University, Egypt"
+  - family-names: Sarhan
+    given-names: Amany M.
+    affiliation: "Computer and Automatic Control Department, Faculty of Engineering, Tanta University, Egypt"
+  - family-names: Elshennawy
+    given-names: Nada M.
+    affiliation: "Computer and Automatic Control Department, Faculty of Engineering, Tanta University, Egypt"
+  - family-names: Elkholy
+    given-names: Amr M.
+    affiliation: "Computer and Automatic Control Department, Faculty of Engineering, Tanta University, Egypt"
+license: MIT
+repository-code: "https://github.com/Mostafa-Mohamed-Ragab/tod-dr-grading"
+keywords:
+  - diabetic retinopathy
+  - domain generalization
+  - ordinal regression
+  - knowledge distillation

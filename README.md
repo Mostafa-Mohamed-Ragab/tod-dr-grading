@@ -1,0 +1,62 @@
+# Threshold-Aware Ordinal Distillation (TOD) for domain-generalizable diabetic retinopathy grading
+
+Code for the paper *Threshold-Aware Ordinal Distillation for Domain-Generalizable Diabetic Retinopathy Grading* (under preparation).
+
+TOD combines a cumulative-link ordinal head with learned, shared cutpoints and distillation from an EMA teacher on the per-threshold probabilities. It is evaluated by leave-one-domain-out (LODO) training over six public datasets, with quadratic weighted kappa (QWK) on the held-out dataset.
+
+## Naming note
+In the code, result files and arm keys the method is still called **COMBO** (its earlier name). Everywhere in the paper it is **TOD**. They are the same thing. `ORD` is the same head without distillation, `REG` is regression with fixed cutpoints, `REG_KD` is regression with the same distillation, `ERM` is softmax cross-entropy.
+
+## Data (not included)
+Images are not redistributed. Download the public datasets from their original sources and respect their licenses: EyePACS, DDR, APTOS 2019, DeepDRiD, IDRiD and Messidor-2.
+
+The experiment scripts read a cache that you build once from those images:
+- `cache/cache_table.csv` (columns `dataset`, `idx`, `label`) and `cache/img224.u8` (uint8 memmap of N x 224 x 224 x 3)
+- `cache/messidor2_table.csv` and `cache/img384_messidor2.u8` (Messidor-2 at 384 px, resized to 224 on load)
+
+**The script that builds this cache is not in this repository yet.** [TODO before release: add it, or describe the preprocessing exactly.]
+
+All scripts take the data root from the environment variable `PILOT_ROOT` (default: `/content/drive/MyDrive/datasets` on Google Colab) and write results under it.
+
+**The Holm-adjusted p-values reported in the paper are not computed by a script in this repository yet.** [TODO before release: add that script.]
+
+## Layout
+| Folder | Content |
+|---|---|
+| `experiments/` | the scripts behind the reported results (see table below) |
+| `pilots/` | the earlier exploratory runs from which TOD was chosen (kept for transparency; the paper says TOD was chosen after pilots) |
+| `analysis/` | dataset statistics and paired statistics (t-interval and two-way bootstrap CIs, sign-flip and Wilcoxon p-values) |
+| `figures/` | figure and table scripts |
+
+| Script | What it does |
+|---|---|
+| `R_full_scale_vit.py`, `S_seeds34_regkd_clinical.py` | main ViT-B/16 experiment: ERM, REG, REG_KD, ORD, TOD; 6 targets x 5 seeds; clinical metrics |
+| `U_published_methods.py` | GDRNet, DRGen and DGM-DR re-implemented on the same protocol (3 seeds) |
+| `W_ord_ablation.py` | ORD arm (head without distillation), completes the 2x2 ablation |
+| `X_swin_t.py`, `Z2_swin_t_seeds34.py` | second backbone (Swin-T) |
+| `Y_mechanism_cutpoints_calibration.py` | cutpoint trajectories and calibration, ORD vs TOD (descriptive) |
+| `Z3_hyperparameter_sensitivity.py` | one-at-a-time sensitivity of TOD (not used for tuning) |
+| `Z4_controls_fixed_cuts_distribution_kd.py` | controls: fixed cutpoints; distillation on the grade distribution |
+
+Each script is self-contained and was run as one cell in Google Colab (A100). They are resumable: finished runs are skipped. Set `PILOT_SMOKE=1` for a tiny end-to-end check.
+
+## Protocol
+LODO over the six datasets; ViT-B/16 (torchvision `IMAGENET1K_V1`), 224 px, batch 32 sampled uniformly over source domains, AdamW (backbone lr 3e-5, weight decay 0.05, head lr x10), cosine schedule with warmup, fp16, gradient clipping 1.0, flips and brightness/contrast jitter, 6000 steps. The metric is QWK on the whole held-out dataset. The recipe is the same for every arm and was not tuned per target.
+
+## Reproducing
+```bash
+pip install -r requirements.txt
+export PILOT_ROOT=/path/to/datasets      # contains cache/
+python experiments/R_full_scale_vit.py   # etc.
+python analysis/T_paired_statistics.py
+```
+Runtime on one A100: about 6 to 8 minutes per run.
+
+## Status of the results
+Results are reported in the paper. Experiments `Z2`, `Z3` and `Z4` were added after the main experiment; their outputs are reported in the paper as they stand.
+
+## Citation
+See `CITATION.cff`. Archived release: [Zenodo DOI to be added after the first release].
+
+## License
+MIT (code only). The datasets have their own licenses.
