@@ -1,0 +1,14 @@
+{
+  "title": "Code for: Threshold-Aware Ordinal Distillation for Domain-Generalizable Diabetic Retinopathy Grading",
+  "upload_type": "software",
+  "description": "Training, evaluation and analysis code for leave-one-domain-out diabetic retinopathy grading with a cumulative-link ordinal head and threshold-level EMA-teacher distillation (TOD), including the baselines, ablations and re-implemented published methods used in the paper.",
+  "creators": [
+    {"name": "Ragab, Mostafa M.", "affiliation": "Faculty of Engineering, Tanta University, Egypt"},
+    {"name": "Sarhan, Amany M.", "affiliation": "Faculty of Engineering, Tanta University, Egypt"},
+    {"name": "Elshennawy, Nada M.", "affiliation": "Faculty of Engineering, Tanta University, Egypt"},
+    {"name": "Elkholy, Amr M.", "affiliation": "Faculty of Engineering, Tanta University, Egypt"}
+  ],
+  "license": "MIT",
+  "keywords": ["diabetic retinopathy", "domain generalization", "ordinal regression", "knowledge distillation"],
+  "access_right": "open"
+}
