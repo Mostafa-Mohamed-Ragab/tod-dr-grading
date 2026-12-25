@@ -14,7 +14,7 @@ The experiment scripts read a cache that you build once from those images:
 - `cache/cache_table.csv` (columns `dataset`, `idx`, `label`) and `cache/img224.u8` (uint8 memmap of N x 224 x 224 x 3)
 - `cache/messidor2_table.csv` and `cache/img384_messidor2.u8` (Messidor-2 at 384 px, resized to 224 on load)
 
-**The script that builds this cache is not in this repository yet.** [TODO before release: add it, or describe the preprocessing exactly.]
+`data/build_cache_224.py` builds the 224 px array and `cache_table.csv` from a table `unified/final_table.csv` (columns `dataset`, `label`, `proc_path`). **Not included yet:** the step that creates `final_table.csv` and the preprocessed 384 px images from the raw downloads, and the separate Messidor-2 cache. [TODO before release: add them, or describe the preprocessing exactly.]
 
 All scripts take the data root from the environment variable `PILOT_ROOT` (default: `/content/drive/MyDrive/datasets` on Google Colab) and write results under it.
 
@@ -23,6 +23,7 @@ All scripts take the data root from the environment variable `PILOT_ROOT` (defau
 |---|---|
 | `experiments/` | the scripts behind the reported results (see table below) |
 | `pilots/` | the earlier exploratory runs from which TOD was chosen (kept for transparency; the paper says TOD was chosen after pilots) |
+| `data/` | builds the 224 px image cache |
 | `analysis/` | dataset statistics and paired statistics (t-interval and two-way bootstrap CIs, sign-flip and Wilcoxon p-values; `Holm_primary_comparisons.py` gives the Holm-adjusted p-values of the seven primary comparisons) |
 | `figures/` | figure and table scripts |
 
