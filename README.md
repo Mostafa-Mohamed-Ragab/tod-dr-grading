@@ -14,7 +14,7 @@ The experiment scripts read a cache that you build once from those images:
 - `cache/cache_table.csv` (columns `dataset`, `idx`, `label`) and `cache/img224.u8` (uint8 memmap of N x 224 x 224 x 3)
 - `cache/messidor2_table.csv` and `cache/img384_messidor2.u8` (Messidor-2 at 384 px, resized to 224 on load)
 
-`data/build_cache_224.py` builds the 224 px array and `cache_table.csv` from a table `unified/final_table.csv` (columns `dataset`, `label`, `proc_path`). **Not included yet:** the step that creates `final_table.csv` and the preprocessed 384 px images from the raw downloads, and the separate Messidor-2 cache. [TODO before release: add them, or describe the preprocessing exactly.]
+`data/build_cache_224.py` builds the 224 px array and `cache_table.csv` from `unified/final_table.csv`. How that table, the 384 px preprocessed images and the Messidor-2 cache were produced is described in `data/DATA_PREPARATION.md`. [TODO before release: add the original preprocessing, deduplication and Messidor-2 scripts.]
 
 All scripts take the data root from the environment variable `PILOT_ROOT` (default: `/content/drive/MyDrive/datasets` on Google Colab) and write results under it.
 
