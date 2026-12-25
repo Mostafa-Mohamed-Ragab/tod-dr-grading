@@ -18,14 +18,12 @@ The experiment scripts read a cache that you build once from those images:
 
 All scripts take the data root from the environment variable `PILOT_ROOT` (default: `/content/drive/MyDrive/datasets` on Google Colab) and write results under it.
 
-**The Holm-adjusted p-values reported in the paper are not computed by a script in this repository yet.** [TODO before release: add that script.]
-
 ## Layout
 | Folder | Content |
 |---|---|
 | `experiments/` | the scripts behind the reported results (see table below) |
 | `pilots/` | the earlier exploratory runs from which TOD was chosen (kept for transparency; the paper says TOD was chosen after pilots) |
-| `analysis/` | dataset statistics and paired statistics (t-interval and two-way bootstrap CIs, sign-flip and Wilcoxon p-values) |
+| `analysis/` | dataset statistics and paired statistics (t-interval and two-way bootstrap CIs, sign-flip and Wilcoxon p-values; `Holm_primary_comparisons.py` gives the Holm-adjusted p-values of the seven primary comparisons) |
 | `figures/` | figure and table scripts |
 
 | Script | What it does |
