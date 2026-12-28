@@ -59,7 +59,7 @@ Runtime on one A100: about 6 to 8 minutes per run.
 Results are reported in the paper. Experiments `Z2` to `Z8` were added after the main experiment; their outputs are reported in the paper as they stand.
 
 ## Citation
-See `CITATION.cff`. Archived release: [Zenodo DOI to be added after the first release].
+See `CITATION.cff`. Archived release: https://doi.org/10.5281/zenodo.25730824
 
 ## License
 MIT (code only). The datasets have their own licenses.
