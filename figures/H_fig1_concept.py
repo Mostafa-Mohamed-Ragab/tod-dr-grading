@@ -49,19 +49,19 @@ for r, tg in enumerate(TG):
     if r == len(TG) - 1:
         h = [Line2D([0], [0], color='k', lw=1.3), Line2D([0], [0], color='#d62728', lw=1.3, ls='--'), Line2D([0], [0], color='#222', lw=1.0)]
         ax.legend(h, ['nominal cut-points (0.5, 1.5, 2.5, 3.5)', 'best cut-points for this dataset', 'median of the grade'], ncol=3, frameon=False, fontsize=7.5, loc='upper right', bbox_to_anchor=(1.02, -.2), columnspacing=1.2, handlelength=1.6)
-fig.text(.125, .97, 'A  Measured: nominal and best cut-points differ, and the bias follows the dataset', fontsize=10.5, weight='bold')
+fig.text(.125, .97, 'A  Measured: nominal and best cut-points differ by dataset', fontsize=10.5, weight='bold')
 ax = fig.add_subplot(gs[1]); ax.set_xlim(0, 10); ax.set_ylim(0, 10); ax.axis('off')
 def box(x0, y0, w_, h, txt, fc, fs=8.5):
     ax.add_patch(FancyBboxPatch((x0, y0), w_, h, boxstyle='round,pad=0.04,rounding_size=0.15', fc=fc, ec='#333', lw=1, zorder=3)); ax.text(x0 + w_ / 2, y0 + h / 2, txt, ha='center', va='center', fontsize=fs, zorder=4)
 def arr(a, b, c='#333', ls='-'): ax.add_patch(FancyArrowPatch(a, b, arrowstyle='-|>', mutation_scale=11, lw=1.2, color=c, ls=ls, zorder=2))
 box(.1, 7.6, 1.9, 1.5, 'fundus\nimage', '#f2f2f2'); box(2.7, 7.6, 2.3, 1.5, 'ViT-B/16\nstudent', '#cfe5f7'); box(5.7, 7.6, 1.7, 1.5, 'score\ns', '#fde6c8')
-box(.1, 4.4, 3.5, 1.7, 'learned shared\ncut-points\nc1 < c2 < c3 < c4', '#e4f2dc'); box(5.7, 4.4, 4.1, 1.7, r'$P(y>k)=\sigma(s-c_k)$' + '\nk = 1..4', '#fde6c8')
+box(.1, 4.4, 3.5, 1.7, 'fixed shared\ncut-points\n0.5 < 1.5 < 2.5 < 3.5', '#e4f2dc'); box(5.7, 4.4, 4.1, 1.7, r'$P(y>k)=\sigma(s-c_k)$' + '\nk = 1..4', '#fde6c8')
 box(2.7, 1.0, 2.3, 1.5, 'EMA teacher\n(no gradient)', '#e8e0f0'); box(5.7, 1.0, 4.1, 1.5, 'distillation on the\nper-threshold probabilities', '#f7d9d9')
 arr((2.0, 8.35), (2.7, 8.35)); arr((5.0, 8.35), (5.7, 8.35)); arr((6.55, 7.6), (7.2, 6.15)); arr((3.6, 5.25), (5.7, 5.25)); arr((7.75, 4.4), (7.75, 2.5), c='#a33')
 arr((5.0, 1.75), (5.7, 1.75)); arr((4.4, 7.6), (4.4, 2.55), c='#888', ls=':')
 ax.text(4.5, 6.6, 'EMA update', rotation=90, fontsize=7, color='#777', ha='left', va='center')
 ax.text(5.0, 0.2, 'Student loss: ordinal BCE on P(y>k) + distillation from the teacher.\nTeacher = slow average of the student, with the same cut-points.', ha='center', fontsize=7.5, color='#555')
-fig.text(.62, .97, 'B  TOD: cumulative-link head + threshold-level distillation', fontsize=10.5, weight='bold')
+fig.text(.65, .97, 'B  TOD: cumulative-link head + threshold distillation', fontsize=10.5, weight='bold')
 fig.text(.5, -.2, 'Panel A: measured scores of the regression model (ViT-B/16, seed 0) on the held-out dataset; each grade is drawn on its own row, scaled to the same peak height. Panel B: schematic of the method.', ha='center', fontsize=8, style='italic', color='#444')
 for e in ('png', 'pdf'): fig.savefig(f'{OUT}/fig1_concept_real.{e}')
 plt.show(); print('saved', f'{OUT}/fig1_concept_real.png')

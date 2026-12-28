@@ -1,6 +1,6 @@
-# Threshold-Aware Ordinal Distillation (TOD) for domain-generalizable diabetic retinopathy grading
+# Ordinal self-distillation with fixed cutpoints (TOD) for cross-dataset diabetic retinopathy grading
 
-Code for the paper *Threshold-Aware Ordinal Distillation for Domain-Generalizable Diabetic Retinopathy Grading* (under preparation).
+Code for the paper *Ordinal Self-Distillation with Fixed Cutpoints Improves Cross-Dataset Diabetic Retinopathy Grading* (under preparation).
 
 TOD combines a cumulative-link ordinal head with learned, shared cutpoints and distillation from an EMA teacher on the per-threshold probabilities. It is evaluated by leave-one-domain-out (LODO) training over six public datasets, with quadratic weighted kappa (QWK) on the held-out dataset.
 
@@ -14,7 +14,7 @@ The experiment scripts read a cache that you build once from those images:
 - `cache/cache_table.csv` (columns `dataset`, `idx`, `label`) and `cache/img224.u8` (uint8 memmap of N x 224 x 224 x 3)
 - `cache/messidor2_table.csv` and `cache/img384_messidor2.u8` (Messidor-2 at 384 px, resized to 224 on load)
 
-`data/build_cache_224.py` builds the 224 px array and `cache_table.csv` from `unified/final_table.csv`. How that table, the 384 px preprocessed images and the Messidor-2 cache were produced is described in `data/DATA_PREPARATION.md`. [TODO before release: add the original preprocessing, deduplication and Messidor-2 scripts.]
+`data/build_cache_224.py` builds the 224 px array and `cache_table.csv` from `unified/final_table.csv`. How that table, the 384 px preprocessed images and the Messidor-2 cache were produced is described in `data/DATA_PREPARATION.md`. The preprocessing, deduplication and Messidor-2 scripts are in `data/preprocessing/` (`01_preprocess.py`, `02_dedupe_groups_folds.py`, `04_messidor2_prepare.py`); they are the scripts of the companion study (Ragab et al., under review) and were used unchanged. In `02_dedupe_groups_folds.py` set `DUP_THR = 0.95` (the value used).
 
 All scripts take the data root from the environment variable `PILOT_ROOT` (default: `/content/drive/MyDrive/datasets` on Google Colab) and write results under it.
 
@@ -35,7 +35,11 @@ All scripts take the data root from the environment variable `PILOT_ROOT` (defau
 | `X_swin_t.py`, `Z2_swin_t_seeds34.py` | second backbone (Swin-T) |
 | `Y_mechanism_cutpoints_calibration.py` | cutpoint trajectories and calibration, ORD vs TOD (descriptive) |
 | `Z3_hyperparameter_sensitivity.py` | one-at-a-time sensitivity of TOD (not used for tuning) |
-| `Z4_controls_fixed_cuts_distribution_kd.py` | controls: fixed cutpoints; distillation on the grade distribution |
+| `Z4_controls_fixed_cuts_distribution_kd.py` | controls: TOD with fixed cutpoints (the final method) and distillation on the grade distribution (seeds 0-2) |
+| `Z5_tod_fixed_seeds34_vit.py` | independent check of the final method on new seeds 3-4 (ViT-B/16) |
+| `Z6_tod_fixed_swin_t.py` | final method on Swin-T, seeds 0-4 |
+| `Z8_distribution_kd_fixed_cuts.py` | control: fixed cutpoints with distillation of the grade distribution instead of the threshold probabilities (seeds 0-2) |
+| `analysis/Z7_final_statistics_vit.py` | final ViT-B/16 statistics: paired intervals, Holm over 8 comparisons |
 
 Each script is self-contained and was run as one cell in Google Colab (A100). They are resumable: finished runs are skipped. Set `PILOT_SMOKE=1` for a tiny end-to-end check.
 
@@ -52,10 +56,15 @@ python analysis/T_paired_statistics.py
 Runtime on one A100: about 6 to 8 minutes per run.
 
 ## Status of the results
-Results are reported in the paper. Experiments `Z2`, `Z3` and `Z4` were added after the main experiment; their outputs are reported in the paper as they stand.
+Results are reported in the paper. Experiments `Z2` to `Z8` were added after the main experiment; their outputs are reported in the paper as they stand.
 
 ## Citation
 See `CITATION.cff`. Archived release: [Zenodo DOI to be added after the first release].
 
 ## License
 MIT (code only). The datasets have their own licenses.
+
+
+Naming: in the code and in the saved JSON files the learned-cutpoint arm is `COMBO` (TOD-L in the paper) and the final fixed-cutpoint method is `TODFIX` (TOD in the paper).
+
+Figures: `figures/V_threshold_shift_figures.py` (Fig. 6a, b, d, e, seed 0 of the final method), `figures/Headroom_fig6c_final.py` (Fig. 6c), `figures/H_fig1_concept.py` (Fig. 1), `figures/F2_fig4_fig5_fig7_final.py` (Figs. 4, 5 and 7), `figures/G_dataset_samples.py` (Fig. 2) and `figures/F_paper_figures_tables.py` (Fig. 3 and earlier tables).

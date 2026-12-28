@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the paper and this repository."
-title: "Code for: Threshold-Aware Ordinal Distillation for Domain-Generalizable Diabetic Retinopathy Grading"
+title: "Code for: Ordinal Self-Distillation with Fixed Cutpoints Improves Cross-Dataset Diabetic Retinopathy Grading"
 type: software
 authors:
   - family-names: Ragab

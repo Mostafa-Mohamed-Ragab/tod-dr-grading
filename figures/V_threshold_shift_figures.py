@@ -1,4 +1,4 @@
-# Cell V: re-run seed 0 of ERM / REG / REG_KD / COMBO saving target scores + cut-points, then draw the threshold-shift figures. Resumes from saved runs
+# Cell V (final method): run seed 0 of TODFIX (the final TOD) and reuse ERM / REG / REG_KD from the earlier run if saved (else re-run them) saving target scores + cut-points, then draw the threshold-shift figures. Resumes from saved runs
 import os, gc, json, time, numpy as np, pandas as pd, torch, torch.nn as nn, torch.nn.functional as F
 try:
     from google.colab import drive; drive.mount('/content/drive')
@@ -140,7 +140,7 @@ def run(arm, target, SEED):
     pools = [np.where(D == d)[0] for d in src]; tidx = np.where(D == tid)[0]
     torch.manual_seed(SEED); rng = np.random.RandomState(SEED)
     model = build(arm); teacher = None
-    if arm in ('COMBO', 'REG_KD'):
+    if arm in ('COMBO', 'TODFIX', 'REG_KD'):
         teacher = copy.deepcopy(model).eval()
         for p in teacher.parameters(): p.requires_grad_(False)
         sp = list(model.parameters()); tp = list(teacher.parameters())
@@ -168,7 +168,7 @@ def run(arm, target, SEED):
             loss = F.smooth_l1_loss(out.squeeze(1), y.float())
         else:   # COMBO: cumulative-link + EMA-teacher distillation | REG_KD: regression + same distillation, fixed cuts
             c = cuts() if arm == 'COMBO' else fixc; zs = out.squeeze(1)[:, None] - c[None]
-            if arm == 'COMBO': loss = F.binary_cross_entropy_with_logits(zs, (y[:, None] > ks[None]).float())
+            if arm in ('COMBO', 'TODFIX'): loss = F.binary_cross_entropy_with_logits(zs, (y[:, None] > ks[None]).float())
             else: loss = F.smooth_l1_loss(out.squeeze(1), y.float())
             with torch.no_grad(), torch.autocast(dev, dtype=torch.float16, enabled=(dev == 'cuda')):
                 tout = teacher(prep(X[idx], False))
@@ -188,7 +188,7 @@ def run(arm, target, SEED):
     o = infer(model, tidx)
     if arm == 'ERM':
         r.update(erm_metrics(o, yt)); s_ = (F.softmax(o, 1).numpy() @ np.arange(5)); c_ = FIXCUTS.copy()
-    elif arm in ('REG', 'REG_KD'):
+    elif arm in ('REG', 'REG_KD', 'TODFIX'):
         r.update(score_metrics(o, FIXCUTS, yt)); s_ = o.squeeze(1).numpy(); c_ = FIXCUTS.copy()
     else:
         c_ = cuts().detach().cpu().numpy(); r.update(score_metrics(o, c_, yt)); s_ = o.squeeze(1).numpy()
@@ -201,7 +201,7 @@ sfx = '_smoke' if SMOKE else ''
 fname = lambda a, tg, sd: f'{OUT}/{a}_{tg}_s{sd}{sfx}'
 def save_run(r, a, tg, sd):
     np.savez_compressed(fname(a, tg, sd) + '.npz', s=r.pop('_s'), c=r.pop('_c'), y=r.pop('_y')); json.dump(r, open(fname(a, tg, sd) + '.json', 'w'))
-ORDER = ['COMBO', 'REG', 'ERM', 'REG_KD']
+ORDER = ['TODFIX', 'REG', 'ERM', 'REG_KD']   # TODFIX = the final TOD (fixed cutpoints); the other three are reused from the earlier run if saved
 for arm in ORDER:
     for tg in TARGETS:
         sd = SEEDS[0]
@@ -213,8 +213,8 @@ for arm in ORDER:
 import matplotlib.pyplot as plt
 plt.rcParams.update({'font.size': 8.5, 'axes.spines.top': False, 'axes.spines.right': False, 'axes.grid': True, 'grid.alpha': .25, 'savefig.dpi': 300, 'savefig.bbox': 'tight', 'figure.dpi': 110})
 FIG = f'{ROOT}/figures' if not SMOKE else f'{OUT}/figs'; os.makedirs(FIG, exist_ok=True)
-COL = {'ERM': '#8c8c8c', 'REG': '#56B4E9', 'REG_KD': '#009E73', 'COMBO': '#D55E00'}
-LAB = {'ERM': 'Softmax (ERM)', 'REG': 'Regression', 'REG_KD': 'Regression + KD', 'COMBO': 'COMBO (ours)'}
+COL = {'ERM': '#8c8c8c', 'REG': '#56B4E9', 'REG_KD': '#009E73', 'TODFIX': '#D55E00'}
+LAB = {'ERM': 'Softmax (ERM)', 'REG': 'Regression', 'REG_KD': 'Regression + KD', 'TODFIX': 'TOD'}
 GRADE_COL = ['#2c7bb6', '#abd9e9', '#ffffbf', '#fdae61', '#d7191c']
 def getrun(a, tg):
     p = fname(a, tg, SEEDS[0]) + '.npz'
@@ -237,7 +237,7 @@ def save(fig, name):
     plt.show(); plt.close(fig); print('saved', name)
 
 # ---- V1: score distributions with the cut-points each method actually uses (solid) and the oracle cut-points (dashed) ----
-rows_ = [a for a in ('REG', 'COMBO') if any(R[(a, tg)] is not None for tg in TARGETS)]
+rows_ = [a for a in ('REG', 'TODFIX') if any(R[(a, tg)] is not None for tg in TARGETS)]
 if rows_:
     fig, axs = plt.subplots(len(rows_), nT, figsize=(2.6 * nT, 2.5 * len(rows_)), squeeze=False)
     for i, a in enumerate(rows_):
@@ -267,7 +267,7 @@ for k, a in enumerate(av): ax.bar(np.arange(nT) + (k - (len(av) - 1) / 2) * w, b
 ax.axhline(0, color='k', lw=.8); ax.set_xticks(range(nT)); ax.set_xticklabels(TARGETS); ax.set_ylabel('Mean predicted grade - mean true grade'); ax.legend(frameon=False, ncol=4, fontsize=7.5)
 ax.set_title('Systematic over- or under-grading on each held-out domain'); fig.tight_layout(); save(fig, 'figV3_grade_bias')
 
-# ---- V4: row-normalised confusion matrices, REG vs COMBO, per target ----
+# ---- V4: row-normalised confusion matrices, REG vs TOD (TODFIX in code), per target ----
 if rows_:
     fig, axs = plt.subplots(len(rows_), nT, figsize=(2.3 * nT, 2.4 * len(rows_)), squeeze=False)
     for i, a in enumerate(rows_):

@@ -1,4 +1,5 @@
 # Cell Z4: controls for the mechanism and for the novelty claim (ViT-B/16, seeds 0-2, 6 targets). Two new arms with the SAME recipe as TOD: TODFIX = TOD with the cutpoints fixed at 0.5/1.5/2.5/3.5 instead of learned; TODDIST = learned cutpoints but the teacher is distilled on the grade DISTRIBUTION (KL, weight 1.0, set before running) instead of on the per-threshold probabilities. Compared with the ORD and TOD runs of Cell Y (same folder logic). Seed-major, resumable: stop after any seed. About 6.5 min per run, 12 runs per seed, about 1.3 h per seed.
+import os
 import os, gc, json, time, numpy as np, pandas as pd, torch, torch.nn as nn, torch.nn.functional as F
 try:
     from google.colab import drive; drive.mount('/content/drive')
@@ -24,6 +25,9 @@ CAP = None if RAM_GB >= 24 else 10000          # per-domain cap only if RAM is s
 if SMOKE: CAP, STEPS, BS, TARGETS, SEEDS = 40, 1, 4, ['DeepDRiD', 'Messidor2'], [0, 1, 2]
 os.makedirs(OUT, exist_ok=True)
 dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+if dev == 'cuda':  # the fused attention kernels crashed (illegal memory access) on this Colab runtime; use the plain math kernel (same recipe, slower)
+    torch.backends.cuda.enable_flash_sdp(False); torch.backends.cuda.enable_mem_efficient_sdp(False); torch.backends.cuda.enable_math_sdp(True)
+if dev == 'cuda': print('torch', torch.__version__, '| cuda', torch.version.cuda, '|', torch.cuda.get_device_name(0), '| mem GB', round(torch.cuda.get_device_properties(0).total_memory / 2**30))
 print(f'device: {dev} | smoke: {SMOKE} | RAM {RAM_GB:.0f} GB -> per-domain cap: {CAP} | steps: {STEPS}')
 
 # ---------------- data (preallocated: no double memory) ----------------

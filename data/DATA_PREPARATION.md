@@ -1,6 +1,6 @@
 # Data preparation
 
-The experiment scripts start from a 224 px image cache (see `build_cache_224.py`). This file records how the images and tables behind that cache were prepared from the raw downloads. The preparation was done with Google Colab cells that are not part of this repository; the steps and parameters below are those used.
+The experiment scripts start from a 224 px image cache (see `build_cache_224.py`). This file records how the images and tables behind that cache were prepared from the raw downloads. The preparation was done with Google Colab cells, which are in `data/preprocessing/` (`01_preprocess.py` for section 2, `02_dedupe_groups_folds.py` for section 3, `04_messidor2_prepare.py` for section 4; they come from the companion study and were used unchanged). Set `DUP_THR = 0.95` in `02_dedupe_groups_folds.py`. The steps and parameters below are those used.
 
 ## 1. Datasets
 EyePACS, DDR, APTOS 2019, DeepDRiD and IDRiD (training and held-out folds in the leave-one-domain-out protocol) and Messidor-2 (held-out only). Grades are the 0 to 4 ICDR scale in every dataset. Images and grades are not redistributed; download them from the providers and follow their terms:
