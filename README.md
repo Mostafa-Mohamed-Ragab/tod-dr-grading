@@ -39,7 +39,14 @@ All scripts take the data root from the environment variable `PILOT_ROOT` (defau
 | `Z5_tod_fixed_seeds34_vit.py` | independent check of the final method on new seeds 3-4 (ViT-B/16) |
 | `Z6_tod_fixed_swin_t.py` | final method on Swin-T, seeds 0-4 |
 | `Z8_distribution_kd_fixed_cuts.py` | control: fixed cutpoints with distillation of the grade distribution instead of the threshold probabilities (seeds 0-2) |
+| `Z9_ord_fixed_control.py` | control: cumulative-link head with fixed cutpoints and no distillation (ORD-fixed, `ORDFIX` in the saved files), 6 targets x 5 seeds; added after the main experiments |
+| `Z10_ema_weight_averaging_control.py` | control: REG with an EMA copy (`REG_EMA`) and TOD (`TODFIX`), reporting both the student and the EMA copy (`qwk_ema_model`), seeds 0-2 |
+| `Z11_todl_matched_init_control.py` | control: TOD-L with the cutpoints initialised at 0.5, 1.5, 2.5, 3.5 (`TODL_M`, cutpoint lr 1e-2; `TODL_M_LOWLR`, lr 1e-3), seeds 0-2 |
 | `analysis/Z7_final_statistics_vit.py` | final ViT-B/16 statistics: paired intervals, Holm over 8 comparisons |
+| `analysis/Z10_ema_control_summary.py` | reads the saved Z10 runs and prints student vs EMA copy, and TOD minus REG |
+| `analysis/Z12_paired_statistics_ord_fixed.py` | per-seed means and paired differences (95% t-intervals over seeds) of ORD-fixed against the other ViT-B/16 arms |
+| `analysis/Z13_seed0_extra_metrics_bootstrap.py` | seed-0 clinical metrics (macro-F1, balanced accuracy, over/under-grading, AUC), DDR analysis, image-level bootstrap of TOD minus REG, reliability diagram (Additional file 3 of the paper) |
+| `analysis/Z14_patient_level_bootstrap.py` | patient-clustered bootstrap of TOD minus REG for EyePACS and DeepDRiD (the two datasets with a patient identifier) |
 
 Each script is self-contained and was run as one cell in Google Colab (A100). They are resumable: finished runs are skipped. Set `PILOT_SMOKE=1` for a tiny end-to-end check.
 
@@ -48,7 +55,7 @@ LODO over the six datasets; ViT-B/16 (torchvision `IMAGENET1K_V1`), 224 px, batc
 
 ## Reproducing
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt   # pinned to the versions of the last Colab runtime (Python 3.13, torch 2.14.1, torchvision 0.29.1; one NVIDIA A100 80 GB)
 export PILOT_ROOT=/path/to/datasets      # contains cache/
 python experiments/R_full_scale_vit.py   # etc.
 python analysis/T_paired_statistics.py
@@ -56,7 +63,7 @@ python analysis/T_paired_statistics.py
 Runtime on one A100: about 6 to 8 minutes per run.
 
 ## Status of the results
-Results are reported in the paper. Experiments `Z2` to `Z8` were added after the main experiment; their outputs are reported in the paper as they stand.
+Results are reported in the paper. Experiments `Z2` to `Z11` were added after the main experiment; their outputs are reported in the paper as they stand. The ORD-fixed control (`Z9`) and the controls `Z10` and `Z11` were specified after the main results; the paper says so and does not use them to select the method.
 
 ## Citation
 See `CITATION.cff`. Archived release: https://doi.org/10.5281/zenodo.25730824
@@ -65,6 +72,6 @@ See `CITATION.cff`. Archived release: https://doi.org/10.5281/zenodo.25730824
 MIT (code only). The datasets have their own licenses.
 
 
-Naming: in the code and in the saved JSON files the learned-cutpoint arm is `COMBO` (TOD-L in the paper) and the final fixed-cutpoint method is `TODFIX` (TOD in the paper).
+Naming: in the code and in the saved JSON files the learned-cutpoint arm is `COMBO` (TOD-L in the paper), the final fixed-cutpoint method is `TODFIX` (TOD in the paper) and the fixed-cutpoint head without distillation is `ORDFIX` (ORD-fixed in the paper).
 
-Figures: `figures/V_threshold_shift_figures.py` (Fig. 6a, b, d, e, seed 0 of the final method), `figures/Headroom_fig6c_final.py` (Fig. 6c), `figures/H_fig1_concept.py` (Fig. 1), `figures/F2_fig4_fig5_fig7_final.py` (Figs. 4, 5 and 7), `figures/G_dataset_samples.py` (Fig. 2) and `figures/F_paper_figures_tables.py` (Fig. 3 and earlier tables).
+Figures: `figures/V_threshold_shift_figures.py` (Fig. 6a, b, d, e, seed 0 of the final method), `figures/Headroom_fig6c_final.py` (Fig. 6c), `figures/H_fig1_concept.py` (Fig. 1), `figures/F2_fig4_fig5_fig7_final.py` (Figs. 4, 5 and 7), `figures/G_dataset_samples.py` (Fig. 2) and `figures/F_paper_figures_tables.py` (earlier tables). The figures of the revised manuscript come from `figures/H2_fig1_concept_revised.py` (Fig. 1), `figures/D2_fig3_grade_composition.py` (Fig. 3), `figures/F3_fig4_fig5_with_ord_fixed.py` (Figs. 4 and 5, with ORD-fixed), `figures/F4_fig6_score_distributions.py` (Fig. 6) and `figures/F5_fig7b_headroom_large.py` (Fig. 7b).

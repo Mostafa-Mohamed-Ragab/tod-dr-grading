@@ -21,12 +21,12 @@ Unified table (one row per image): `dataset, image_id, path, label, orig_split, 
 - Background colour: channel-wise median of four corner patches of side k = max(3, floor(min(H, W) / 20)). This handles black and grey surrounds.
 - A pixel is foreground if its largest channel difference from the background exceeds 12 (0 to 255 scale). A row or column is kept if more than 2% of its pixels are foreground. If fewer than five sampled rows or columns qualify, the full image is used.
 - Crop to the first and last kept row and column, pad with black to a square with the content centred, resize to 384 x 384 (bilinear), save as JPEG with quality 95.
-- 53,415 images were processed; their paths are listed in `processed.csv`.
+- 53,415 images were processed; their paths are listed in `processed.csv`. Per dataset: EyePACS 35,126; DDR 12,522; APTOS 3,662; DeepDRiD 1,589; IDRiD 516.
 
 ## 3. Duplicate removal, groups and folds
 - Fingerprint of each processed image: 32 x 32 green channel, Gaussian high-pass (sigma 2), eroded content mask (3 iterations), L2-normalised. All pairs are compared by cosine similarity.
 - Threshold 0.95, within and across datasets. At or above 0.95: 401 pairs inside one dataset and 0 across datasets (at 0.93: 10 cross-dataset pairs, visually distinct). In 58 of the 401 pairs the two labels differ.
-- Removed 470 images: 39 near-black images (EyePACS 38, DDR 1); 322 extra copies of images whose duplicates agree in label (one copy kept); 109 images whose duplicates disagree in label (all copies dropped). Where a duplicate crosses datasets the copy in the smaller dataset is kept (priority IDRiD, DeepDRiD, APTOS, DDR, EyePACS).
+- Removed 470 images (EyePACS 77, DDR 180, APTOS 176, DeepDRiD 28, IDRiD 9): 39 near-black images (EyePACS 38, DDR 1); 322 extra copies of images whose duplicates agree in label (one copy kept); 109 images whose duplicates disagree in label (all copies dropped). Where a duplicate crosses datasets the copy in the smaller dataset is kept (priority IDRiD, DeepDRiD, APTOS, DDR, EyePACS).
 - Result: 52,945 images (EyePACS 35,049; DDR 12,342; APTOS 3,486; DeepDRiD 1,561; IDRiD 507).
 - Images linked by a duplicate or by the same patient form a group (34,291 groups, largest 4 images). Folds were made with `StratifiedGroupKFold(5, shuffle=True, random_state=0)` per dataset. The leave-one-domain-out experiments do not use the folds; they hold out whole datasets.
 - Output `unified/final_table.csv` with columns `dataset, image_id, proc_path, label, group, fold, quality, source, orig_split`.

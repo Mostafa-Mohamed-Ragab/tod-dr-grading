@@ -1,7 +1,10 @@
-numpy
-pandas
-scipy
-matplotlib
-torch>=2.1
-torchvision>=0.16
-psutil
+# Versions of the last Google Colab runtime used for the experiments (Python 3.13, one NVIDIA A100 80 GB).
+# Earlier runs may have used other minor versions of the Colab image.
+numpy==2.4.6
+pandas==2.2.3
+scipy==1.16.3
+matplotlib==3.10.0
+scikit-learn==1.6.1
+psutil==5.9.5
+torch==2.14.1
+torchvision==0.29.1

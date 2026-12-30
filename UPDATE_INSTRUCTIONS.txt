@@ -1,0 +1,7 @@
+How to update the GitHub repository (Mostafa-Mohamed-Ragab/tod-dr-grading)
+
+1. Copy the folders experiments/, analysis/, figures/ into the repository (new files only). Also replace data/DATA_PREPARATION.md (per-dataset counts added).
+2. Replace README.md with the one in this zip (only the tables, the status line, the naming and the figures paragraph changed).
+3. requirements.txt: replace the old one with the one in this zip (pinned to the versions you reported).
+4. Commit and push yourself.
+5. After the results are final, create the GitHub Release (this triggers the Zenodo DOI). Do the Release only after the final paper is ready.
